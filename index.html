@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📡 Centro Operacional Pro</title>
+
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/main.min.css" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: white;
+}
+
+/* HEADER */
+header {
+  background: linear-gradient(90deg, #111827 0%, #1e293b 100%);
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+
+header h1 {
+  margin: 0;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 14px;
+}
+
+.sync-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  background: #1e293b;
+  border-radius: 5px;
+}
+
+.sync-status.synced { color: #22c55e; }
+.sync-status.syncing { color: #f59e0b; }
+.sync-status.error { color: #ef4444; }
+
+/* LOGIN */
+#loginTela {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+}
+
+.loginBox {
+  background: rgba(30, 41, 59, 0.95);
+  padding: 40px;
+  border-radius: 15px;
+  width: 350px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  backdrop-filter: blur(10px);
+}
+
+.loginBox h3 {
+  margin-top: 0;
+  text-align: center;
+  font-size: 28px;
+  margin-bottom: 30px;
+}
+
+input, button, textarea, select {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+input, textarea, select {
+  background: #334155;
+  color: white;
+  border: 2px solid transparent;
+  transition: all 0.3s;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: #22c55e;
+  background: #3f4f63;
+}
+
+button {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: none;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(34, 197, 94, 0.4);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+button.secondary {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+}
+
+button.danger {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+}
+
+/* SISTEMA */
+#sistema {
+  display: none;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.main {
+  display: grid;
+  grid-template-columns: 260px 1fr 300px;
+  height: calc(100vh - 70px);
+  gap: 10px;
+  padding: 10px;
+}
+
+/* MENU LATERAL */
+.menu {
+  background: rgba(30, 41, 59, 0.95);
+  padding: 15px;
+  border-radius: 10px;
+  overflow-y: auto;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+}
+
+.menu h3 {
+  margin-top: 0;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #334155;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.menu button {
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-start;
+}
+
+.menu button i {
+  width: 20px;
+}
+
+.filtro-section {
+  margin-top: 20px;
+}
+
+.filtro-section label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+/* CENTRO */
+.centro {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+
+/* Cards */
+.card {
+  background: rgba(30, 41, 59, 0.95);
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+}
+
+.card h3 {
+  margin-top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #334155;
+}
+
+/* Calendário */
+#calendar {
+  background: white;
+  color: black;
+  border-radius: 10px;
+  padding: 15px;
+  min-height: 400px;
+}
+
+/* Estatísticas */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.stat-card {
+  background: linear-gradient(135deg, #334155 0%, #475569 100%);
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.stat-card .number {
+  font-size: 32px;
+  font-weight: bold;
+  color: #22c55e;
+  margin: 10px 0;
+}
+
+.stat-card .label {
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+/* Avisos */
+.avisos {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.avisoItem {
+  padding: 12px;
+  margin-bottom: 8px;
+  background: #334155;
+  border-radius: 8px;
+  border-left: 4px solid #f59e0b;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.avisoItem:hover {
+  background: #475569;
+  transform: translateX(5px);
+}
+
+.avisoItem.lido {
+  opacity: 0.5;
+  border-left-color: #22c55e;
+}
+
+.avisoItem .btn-confirmar {
+  padding: 5px 10px;
+  font-size: 12px;
+  margin: 0;
+}
+
+/* Pessoas */
+.pessoas-lista {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.pessoa-card {
+  padding: 12px;
+  margin-bottom: 8px;
+  background: #334155;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all 0.3s;
+}
+
+.pessoa-card:hover {
+  background: #475569;
+  transform: translateX(5px);
+}
+
+.pessoa-info {
+  flex: 1;
+}
+
+.pessoa-nome {
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.pessoa-stats {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.pessoa-actions button {
+  padding: 5px 10px;
+  font-size: 12px;
+  margin: 0 2px;
+}
+
+/* CHAT E SIDEBAR DIREITA */
+.sidebar-direita {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  overflow-y: auto;
+}
+
+.chat-container {
+  background: rgba(30, 41, 59, 0.95);
+  border-radius: 10px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  height: 400px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+}
+
+.chat-container h3 {
+  margin: 0 0 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chatMensagens {
+  flex: 1;
+  overflow-y: auto;
+  font-size: 13px;
+  padding: 10px;
+  background: #1e293b;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.msg {
+  margin-bottom: 10px;
+  padding: 8px;
+  background: #334155;
+  border-radius: 8px;
+  border-left: 3px solid #22c55e;
+}
+
+.msg .msg-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.msg .msg-usuario {
+  font-weight: bold;
+  color: #22c55e;
+}
+
+.msg .msg-hora {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.msg .msg-texto {
+  color: #e2e8f0;
+}
+
+.chat-input {
+  display: flex;
+  gap: 5px;
+}
+
+.chat-input input {
+  flex: 1;
+  margin: 0;
+}
+
+.chat-input button {
+  margin: 0;
+  width: auto;
+  padding: 12px 20px;
+}
+
+/* Online */
+.online-container {
+  background: rgba(30, 41, 59, 0.95);
+  border-radius: 10px;
+  padding: 15px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+}
+
+.online-container h3 {
+  margin: 0 0 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.online-lista {
+  font-size: 13px;
+}
+
+.online-item {
+  padding: 8px;
+  margin-bottom: 5px;
+  background: #334155;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.online-item::before {
+  content: "🟢";
+}
+
+/* MODALS */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.7);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal.show {
+  display: flex;
+}
+
+.modal-content {
+  background: #1e293b;
+  padding: 30px;
+  border-radius: 15px;
+  width: 90%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+}
+
+.modal-content h3 {
+  margin-top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.modal-actions button {
+  flex: 1;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1e293b;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1200px) {
+  .main {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+  }
+  
+  .menu, .sidebar-direita {
+    max-height: 300px;
+  }
+}
+
+/* LOADING */
+.loading {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255,255,255,.3);
+  border-radius: 50%;
+  border-top-color: #22c55e;
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* NOTIFICAÇÕES */
+.notificacao {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  background: #22c55e;
+  color: white;
+  padding: 15px 20px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  z-index: 2000;
+  animation: slideIn 0.3s ease-out;
+}
+
+.notificacao.error {
+  background: #ef4444;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginTela">
+  <div class="loginBox">
+    <h3><i class="fas fa-lock"></i> Login</h3>
+    <input id="user" placeholder="Usuário" autocomplete="username">
+    <input id="pass" type="password" placeholder="Senha" autocomplete="current-password">
+    <button onclick="login()"><i class="fas fa-sign-in-alt"></i> Entrar</button>
+  </div>
+</div>
+
+<!-- SISTEMA -->
+<div id="sistema">
+  <header>
+    <h1>
+      <i class="fas fa-satellite-dish"></i>
+      Centro Operacional Pro
+    </h1>
+    <div class="status-indicator">
+      <div class="sync-status" id="syncStatus">
+        <i class="fas fa-sync-alt"></i>
+        <span id="syncText">Aguardando...</span>
+      </div>
+      <div style="font-size: 13px;">
+        <i class="fas fa-user"></i> <span id="userDisplay"></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="main">
+    
+    <!-- MENU LATERAL -->
+    <div class="menu">
+      <h3><i class="fas fa-bars"></i> Menu</h3>
+      
+      <button onclick="abrirModalPessoa()">
+        <i class="fas fa-user-plus"></i> Nova Pessoa
+      </button>
+      
+      <button onclick="abrirModalEvento()">
+        <i class="fas fa-calendar-plus"></i> Novo Evento
+      </button>
+      
+      <button onclick="abrirModalAviso()">
+        <i class="fas fa-bullhorn"></i> Novo Aviso
+      </button>
+      
+      <button onclick="sincronizarManual()" class="secondary">
+        <i class="fas fa-sync"></i> Sincronizar Agora
+      </button>
+      
+      <button onclick="window.print()">
+        <i class="fas fa-file-pdf"></i> Exportar PDF
+      </button>
+      
+      <button onclick="exportarDados()">
+        <i class="fas fa-download"></i> Exportar Dados
+      </button>
+      
+      <div class="filtro-section">
+        <label><i class="fas fa-filter"></i> Filtrar Calendário</label>
+        <select id="filtroPessoa" onchange="aplicarFiltro()">
+          <option value="">Todas as Pessoas</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- CENTRO -->
+    <div class="centro">
+      
+      <!-- Estatísticas -->
+      <div class="card">
+        <h3><i class="fas fa-chart-line"></i> Dashboard</h3>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <i class="fas fa-users" style="font-size: 24px; color: #3b82f6;"></i>
+            <div class="number" id="totalPessoas">0</div>
+            <div class="label">Pessoas</div>
+          </div>
+          <div class="stat-card">
+            <i class="fas fa-calendar-check" style="font-size: 24px; color: #22c55e;"></i>
+            <div class="number" id="totalEventos">0</div>
+            <div class="label">Eventos</div>
+          </div>
+          <div class="stat-card">
+            <i class="fas fa-bell" style="font-size: 24px; color: #f59e0b;"></i>
+            <div class="number" id="totalAvisos">0</div>
+            <div class="label">Avisos Ativos</div>
+          </div>
+          <div class="stat-card">
+            <i class="fas fa-user-circle" style="font-size: 24px; color: #22c55e;"></i>
+            <div class="number" id="totalOnline">0</div>
+            <div class="label">Online</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Calendário -->
+      <div class="card">
+        <h3><i class="fas fa-calendar-alt"></i> Calendário de Eventos</h3>
+        <div id="calendar"></div>
+      </div>
+
+      <!-- Avisos -->
+      <div class="card">
+        <h3><i class="fas fa-bullhorn"></i> Avisos Recentes</h3>
+        <div class="avisos" id="listaAvisos"></div>
+      </div>
+
+      <!-- Lista de Pessoas -->
+      <div class="card">
+        <h3><i class="fas fa-users"></i> Pessoas</h3>
+        <div class="pessoas-lista" id="listaPessoas"></div>
+      </div>
+
+    </div>
+
+    <!-- SIDEBAR DIREITA -->
+    <div class="sidebar-direita">
+      
+      <!-- Online -->
+      <div class="online-container">
+        <h3><i class="fas fa-circle"></i> Usuários Online</h3>
+        <div class="online-lista" id="listaOnline"></div>
+      </div>
+
+      <!-- Chat -->
+      <div class="chat-container">
+        <h3><i class="fas fa-comments"></i> Chat da Equipe</h3>
+        <div class="chatMensagens" id="chatMensagens"></div>
+        <div class="chat-input">
+          <input id="msgTxt" placeholder="Digite sua mensagem..." 
+                 onkeypress="if(event.key==='Enter')enviarMsg()">
+          <button onclick="enviarMsg()">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL PESSOA -->
+<div id="modalPessoa" class="modal">
+  <div class="modal-content">
+    <h3><i class="fas fa-user-plus"></i> Nova Pessoa</h3>
+    <div class="form-group">
+      <label>Nome</label>
+      <input id="pessoaNome" placeholder="Nome completo">
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input id="pessoaEmail" type="email" placeholder="email@exemplo.com">
+    </div>
+    <div class="form-group">
+      <label>Telefone</label>
+      <input id="pessoaTelefone" placeholder="(00) 00000-0000">
+    </div>
+    <div class="form-group">
+      <label>Cargo</label>
+      <input id="pessoaCargo" placeholder="Ex: Gerente de Projetos">
+    </div>
+    <div class="modal-actions">
+      <button onclick="salvarPessoa()">
+        <i class="fas fa-save"></i> Salvar
+      </button>
+      <button onclick="fecharModal('modalPessoa')" class="danger">
+        <i class="fas fa-times"></i> Cancelar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EVENTO -->
+<div id="modalEvento" class="modal">
+  <div class="modal-content">
+    <h3><i class="fas fa-calendar-plus"></i> Novo Evento</h3>
+    <div class="form-group">
+      <label>Título</label>
+      <input id="eventoTitulo" placeholder="Nome do evento">
+    </div>
+    <div class="form-group">
+      <label>Pessoa</label>
+      <select id="eventoPessoa"></select>
+    </div>
+    <div class="form-group">
+      <label>Data Início</label>
+      <input id="eventoInicio" type="datetime-local">
+    </div>
+    <div class="form-group">
+      <label>Data Fim</label>
+      <input id="eventoFim" type="datetime-local">
+    </div>
+    <div class="form-group">
+      <label>Descrição</label>
+      <textarea id="eventoDescricao" rows="3" placeholder="Detalhes do evento"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button onclick="salvarEvento()">
+        <i class="fas fa-save"></i> Salvar
+      </button>
+      <button onclick="fecharModal('modalEvento')" class="danger">
+        <i class="fas fa-times"></i> Cancelar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AVISO -->
+<div id="modalAviso" class="modal">
+  <div class="modal-content">
+    <h3><i class="fas fa-bullhorn"></i> Novo Aviso</h3>
+    <div class="form-group">
+      <label>Mensagem</label>
+      <textarea id="avisoTexto" rows="4" placeholder="Digite o aviso..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Prioridade</label>
+      <select id="avisoPrioridade">
+        <option value="normal">Normal</option>
+        <option value="alta">Alta</option>
+        <option value="urgente">Urgente</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button onclick="salvarAviso()">
+        <i class="fas fa-save"></i> Publicar
+      </button>
+      <button onclick="fecharModal('modalAviso')" class="danger">
+        <i class="fas fa-times"></i> Cancelar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SOM -->
+<audio id="som">
+  <source src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg">
+</audio>
+
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/locales/pt-br.global.min.js"></script>
+
+<script>
+// ===== CONFIGURAÇÃO =====
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw9XrH7ziNFl2qfbr3TbI6wUhkPYtfZDoog8wFfBwwRydUEUFZXodo71peMUmAhRThmTw/exec";
+
+// ===== DADOS GLOBAIS =====
+let pessoas = [];
+let eventos = [];
+let avisos = [];
+let online = [];
+let chat = [];
+let usuario = null;
+let ultimoChat = 0;
+let filtroAtual = "";
+let calendarInstance = null;
+
+// ===== LOGIN =====
+function login() {
+  const userInput = document.getElementById('user').value.trim();
+  const passInput = document.getElementById('pass').value;
+  
+  if (!userInput) {
+    mostrarNotificacao('Digite seu usuário', 'error');
+    return;
+  }
+  
+  usuario = userInput;
+  document.getElementById('userDisplay').textContent = usuario;
+  document.getElementById('loginTela').style.display = 'none';
+  document.getElementById('sistema').style.display = 'block';
+  
+  inicializarSistema();
+}
+
+// ===== INICIALIZAÇÃO =====
+function inicializarSistema() {
+  inicializarCalendario();
+  pingOnline();
+  carregarDados();
+  
+  // Auto-sync a cada 5 segundos
+  setInterval(carregarDados, 5000);
+  
+  // Ping online a cada 10 segundos
+  setInterval(pingOnline, 10000);
+}
+
+// ===== CALENDÁRIO =====
+function inicializarCalendario() {
+  const calendarEl = document.getElementById('calendar');
+  
+  calendarInstance = new FullCalendar.Calendar(calendarEl, {
+    initialView: 'dayGridMonth',
+    locale: 'pt-br',
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: 'dayGridMonth,timeGridWeek,timeGridDay'
+    },
+    buttonText: {
+      today: 'Hoje',
+      month: 'Mês',
+      week: 'Semana',
+      day: 'Dia'
+    },
+    events: function(info, successCallback) {
+      let eventosParaMostrar = eventos;
+      
+      if (filtroAtual) {
+        eventosParaMostrar = eventos.filter(e => e.extendedProps.pessoa === filtroAtual);
+      }
+      
+      successCallback(eventosParaMostrar);
+    },
+    eventClick: function(info) {
+      alert('Evento: ' + info.event.title + '\nPessoa: ' + info.event.extendedProps.pessoa);
+    }
+  });
+  
+  calendarInstance.render();
+}
+
+function aplicarFiltro() {
+  filtroAtual = document.getElementById('filtroPessoa').value;
+  calendarInstance.refetchEvents();
+}
+
+// ===== SINCRONIZAÇÃO =====
+function updateSyncStatus(status, text) {
+  const syncStatus = document.getElementById('syncStatus');
+  const syncText = document.getElementById('syncText');
+  
+  syncStatus.className = 'sync-status ' + status;
+  syncText.textContent = text;
+}
+
+async function carregarDados() {
+  try {
+    updateSyncStatus('syncing', 'Sincronizando...');
+    
+    const response = await fetch(APPS_SCRIPT_URL + '?acao=getDados');
+    const data = await response.json();
+    
+    if (data.error) {
+      updateSyncStatus('error', 'Erro!');
+      console.error('Erro:', data.error);
+      return;
+    }
+    
+    pessoas = data.pessoas || [];
+    eventos = data.eventos || [];
+    avisos = data.avisos || [];
+    online = data.online || [];
+    chat = data.chat || [];
+    
+    atualizarInterface();
+    updateSyncStatus('synced', 'Sincronizado');
+    
+  } catch (error) {
+    updateSyncStatus('error', 'Erro de conexão');
+    console.error('Erro ao carregar dados:', error);
+  }
+}
+
+async function sincronizarManual() {
+  mostrarNotificacao('Sincronizando...', 'info');
+  await carregarDados();
+  mostrarNotificacao('Sincronização concluída!');
+}
+
+// ===== INTERFACE =====
+function atualizarInterface() {
+  atualizarEstatisticas();
+  atualizarAvisos();
+  atualizarPessoas();
+  atualizarOnline();
+  atualizarChat();
+  atualizarFiltroPessoas();
+  
+  if (calendarInstance) {
+    calendarInstance.refetchEvents();
+  }
+}
+
+function atualizarEstatisticas() {
+  document.getElementById('totalPessoas').textContent = pessoas.length;
+  document.getElementById('totalEventos').textContent = eventos.length;
+  document.getElementById('totalAvisos').textContent = avisos.length;
+  document.getElementById('totalOnline').textContent = online.length;
+}
+
+function atualizarAvisos() {
+  const lista = document.getElementById('listaAvisos');
+  lista.innerHTML = '';
+  
+  avisos.forEach(aviso => {
+    const div = document.createElement('div');
+    div.className = 'avisoItem';
+    if (aviso.lido) div.classList.add('lido');
+    
+    const texto = document.createElement('span');
+    texto.textContent = aviso.texto;
+    
+    const btn = document.createElement('button');
+    btn.className = 'btn-confirmar';
+    btn.innerHTML = '<i class="fas fa-check"></i>';
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      confirmarLeituraAviso(aviso.id);
+    };
+    
+    div.appendChild(texto);
+    if (!aviso.lido) div.appendChild(btn);
+    
+    lista.appendChild(div);
+  });
+}
+
+function atualizarPessoas() {
+  const lista = document.getElementById('listaPessoas');
+  lista.innerHTML = '';
+  
+  pessoas.forEach(pessoa => {
+    const div = document.createElement('div');
+    div.className = 'pessoa-card';
+    
+    const eventosCount = eventos.filter(e => e.extendedProps.pessoa === pessoa.nome).length;
+    
+    div.innerHTML = `
+      <div class="pessoa-info">
+        <div class="pessoa-nome"><i class="fas fa-user"></i> ${pessoa.nome}</div>
+        <div class="pessoa-stats">
+          <i class="fas fa-briefcase"></i> ${pessoa.cargo || 'Sem cargo'}
+          | <i class="fas fa-calendar"></i> ${eventosCount} eventos
+        </div>
+      </div>
+      <div class="pessoa-actions">
+        <button onclick="filtrarPorPessoa('${pessoa.nome}')" class="secondary">
+          <i class="fas fa-filter"></i>
+        </button>
+      </div>
+    `;
+    
+    lista.appendChild(div);
+  });
+}
+
+function atualizarOnline() {
+  const lista = document.getElementById('listaOnline');
+  lista.innerHTML = '';
+  
+  online.forEach(user => {
+    const div = document.createElement('div');
+    div.className = 'online-item';
+    div.textContent = user;
+    lista.appendChild(div);
+  });
+}
+
+function atualizarChat() {
+  const container = document.getElementById('chatMensagens');
+  container.innerHTML = '';
+  
+  chat.forEach(msg => {
+    const div = document.createElement('div');
+    div.className = 'msg';
+    
+    const agora = new Date();
+    const msgDate = new Date(msg.timestamp || agora);
+    const hora = msgDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    
+    div.innerHTML = `
+      <div class="msg-header">
+        <span class="msg-usuario">${msg.usuario}</span>
+        <span class="msg-hora">${hora}</span>
+      </div>
+      <div class="msg-texto">${msg.texto}</div>
+    `;
+    
+    container.appendChild(div);
+    
+    // Tocar som para novas mensagens
+    if (msg.id > ultimoChat && msg.usuario !== usuario) {
+      document.getElementById('som').play().catch(() => {});
+    }
+    
+    if (msg.id > ultimoChat) {
+      ultimoChat = msg.id;
+    }
+  });
+  
+  container.scrollTop = container.scrollHeight;
+}
+
+function atualizarFiltroPessoas() {
+  const select = document.getElementById('filtroPessoa');
+  const selectEvento = document.getElementById('eventoPessoa');
+  
+  select.innerHTML = '<option value="">Todas as Pessoas</option>';
+  selectEvento.innerHTML = '<option value="">Selecione uma pessoa</option>';
+  
+  pessoas.forEach(pessoa => {
+    const option = document.createElement('option');
+    option.value = pessoa.nome;
+    option.textContent = pessoa.nome;
+    select.appendChild(option);
+    
+    const option2 = option.cloneNode(true);
+    selectEvento.appendChild(option2);
+  });
+}
+
+function filtrarPorPessoa(nome) {
+  document.getElementById('filtroPessoa').value = nome;
+  aplicarFiltro();
+}
+
+// ===== AÇÕES =====
+async function pingOnline() {
+  if (!usuario) return;
+  
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        acao: 'online',
+        usuario: usuario
+      })
+    });
+  } catch (error) {
+    console.error('Erro ao enviar ping:', error);
+  }
+}
+
+async function enviarMsg() {
+  const input = document.getElementById('msgTxt');
+  const texto = input.value.trim();
+  
+  if (!texto) return;
+  
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        acao: 'chat',
+        usuario: usuario,
+        texto: texto
+      })
+    });
+    
+    input.value = '';
+    await carregarDados();
+  } catch (error) {
+    mostrarNotificacao('Erro ao enviar mensagem', 'error');
+    console.error('Erro:', error);
+  }
+}
+
+async function confirmarLeituraAviso(id) {
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        acao: 'leituraAviso',
+        usuario: usuario,
+        id: id
+      })
+    });
+    
+    await carregarDados();
+  } catch (error) {
+    mostrarNotificacao('Erro ao confirmar leitura', 'error');
+  }
+}
+
+// ===== MODALS =====
+function abrirModalPessoa() {
+  document.getElementById('modalPessoa').classList.add('show');
+  document.getElementById('pessoaNome').focus();
+}
+
+function abrirModalEvento() {
+  document.getElementById('modalEvento').classList.add('show');
+  document.getElementById('eventoTitulo').focus();
+}
+
+function abrirModalAviso() {
+  document.getElementById('modalAviso').classList.add('show');
+  document.getElementById('avisoTexto').focus();
+}
+
+function fecharModal(modalId) {
+  document.getElementById(modalId).classList.remove('show');
+}
+
+async function salvarPessoa() {
+  const nome = document.getElementById('pessoaNome').value.trim();
+  const email = document.getElementById('pessoaEmail').value.trim();
+  const telefone = document.getElementById('pessoaTelefone').value.trim();
+  const cargo = document.getElementById('pessoaCargo').value.trim();
+  
+  if (!nome) {
+    mostrarNotificacao('Nome é obrigatório', 'error');
+    return;
+  }
+  
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        acao: 'novaPessoa',
+        nome: nome,
+        email: email,
+        telefone: telefone,
+        cargo: cargo
+      })
+    });
+    
+    // Limpar campos
+    document.getElementById('pessoaNome').value = '';
+    document.getElementById('pessoaEmail').value = '';
+    document.getElementById('pessoaTelefone').value = '';
+    document.getElementById('pessoaCargo').value = '';
+    
+    fecharModal('modalPessoa');
+    mostrarNotificacao('Pessoa cadastrada com sucesso!');
+    await carregarDados();
+  } catch (error) {
+    mostrarNotificacao('Erro ao salvar pessoa', 'error');
+    console.error('Erro:', error);
+  }
+}
+
+async function salvarEvento() {
+  const titulo = document.getElementById('eventoTitulo').value.trim();
+  const pessoa = document.getElementById('eventoPessoa').value;
+  const inicio = document.getElementById('eventoInicio').value;
+  const fim = document.getElementById('eventoFim').value;
+  const descricao = document.getElementById('eventoDescricao').value.trim();
+  
+  if (!titulo || !pessoa || !inicio) {
+    mostrarNotificacao('Preencha todos os campos obrigatórios', 'error');
+    return;
+  }
+  
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        acao: 'novoEvento',
+        titulo: titulo,
+        pessoa: pessoa,
+        inicio: inicio,
+        fim: fim || inicio,
+        descricao: descricao
+      })
+    });
+    
+    // Limpar campos
+    document.getElementById('eventoTitulo').value = '';
+    document.getElementById('eventoPessoa').value = '';
+    document.getElementById('eventoInicio').value = '';
+    document.getElementById('eventoFim').value = '';
+    document.getElementById('eventoDescricao').value = '';
+    
+    fecharModal('modalEvento');
+    mostrarNotificacao('Evento criado com sucesso!');
+    await carregarDados();
+  } catch (error) {
+    mostrarNotificacao('Erro ao criar evento', 'error');
+    console.error('Erro:', error);
+  }
+}
+
+async function salvarAviso() {
+  const texto = document.getElementById('avisoTexto').value.trim();
+  const prioridade = document.getElementById('avisoPrioridade').value;
+  
+  if (!texto) {
+    mostrarNotificacao('Digite o aviso', 'error');
+    return;
+  }
+  
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        acao: 'novoAviso',
+        texto: texto,
+        prioridade: prioridade,
+        usuario: usuario
+      })
+    });
+    
+    document.getElementById('avisoTexto').value = '';
+    document.getElementById('avisoPrioridade').value = 'normal';
+    
+    fecharModal('modalAviso');
+    mostrarNotificacao('Aviso publicado!');
+    await carregarDados();
+  } catch (error) {
+    mostrarNotificacao('Erro ao publicar aviso', 'error');
+    console.error('Erro:', error);
+  }
+}
+
+// ===== UTILITÁRIOS =====
+function mostrarNotificacao(texto, tipo = 'success') {
+  const notif = document.createElement('div');
+  notif.className = 'notificacao ' + (tipo === 'error' ? 'error' : '');
+  notif.textContent = texto;
+  
+  document.body.appendChild(notif);
+  
+  setTimeout(() => {
+    notif.remove();
+  }, 3000);
+}
+
+function exportarDados() {
+  const dados = {
+    pessoas: pessoas,
+    eventos: eventos,
+    avisos: avisos,
+    exportadoEm: new Date().toISOString(),
+    exportadoPor: usuario
+  };
+  
+  const json = JSON.stringify(dados, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `centro-operacional-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  
+  URL.revokeObjectURL(url);
+  mostrarNotificacao('Dados exportados com sucesso!');
+}
+
+// Fechar modals ao clicar fora
+window.onclick = function(event) {
+  if (event.target.classList.contains('modal')) {
+    event.target.classList.remove('show');
+  }
+}
+</script>
+
+</body>
+</html>
